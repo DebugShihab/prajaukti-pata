@@ -4,7 +4,7 @@
     <section class="gradient-hero text-white py-16 px-6 text-center">
       <div class="max-w-2xl mx-auto">
         <h1 class="text-4xl md:text-5xl font-bold mb-4">লার্নিং প্ল্যাটফর্ম</h1>
-        <p class="text-blue-100 text-lg">বাংলাদেশের সেরা অনলাইন কোর্স ও ট্রেনিং সেন্টার</p>
+        <p class="text-blue-100 text-lg">অনলাইন কোর্স </p>
       </div>
     </section>
 

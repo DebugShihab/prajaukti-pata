@@ -3,7 +3,7 @@
     <section class="bg-slate-900 text-white py-16 px-6 text-center">
       <div class="max-w-2xl mx-auto">
         <h1 class="text-4xl md:text-5xl font-bold mb-4">ইউটিউব চ্যানেল</h1>
-        <p class="text-slate-300 text-lg">বাংলায় বিনামূল্যে সেরা প্রযুক্তি শিক্ষা</p>
+        <p class="text-slate-300 text-lg">প্রযুক্তি শিক্ষা</p>
       </div>
     </section>
 
