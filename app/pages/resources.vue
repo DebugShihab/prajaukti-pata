@@ -1,136 +1,114 @@
 <template>
-  <div class="container mx-auto px-4 md:px-6 py-10">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-      <div>
-        <h1 class="text-3xl font-bold text-slate-800">সব রিসোর্স</h1>
-        <p class="text-slate-500 mt-1 text-sm">{{ total }} টি রিসোর্স পাওয়া গেছে</p>
+  <div>
+    <!-- Hero -->
+    <section class="relative overflow-hidden gradient-hero text-white py-20 md:py-28 px-6">
+      <div
+        class="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 28px 28px;"
+      />
+      <div class="pointer-events-none absolute -top-24 -right-24 w-[28rem] h-[28rem] bg-brand-400/20 rounded-full blur-3xl" />
+      <div class="pointer-events-none absolute -bottom-32 -left-16 w-[24rem] h-[24rem] bg-blue-400/20 rounded-full blur-3xl" />
+
+      <div class="relative max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-16 items-center">
+        <!-- Text column -->
+        <div class="text-center lg:text-left">
+          <p class="badge bg-white/10 text-blue-100 border border-white/10 px-3 py-1 mb-6 gap-1.5">
+            <Icon name="heroicons:sparkles" class="w-3.5 h-3.5" />
+            প্রযুক্তি পাতা
+          </p>
+
+          <h1 class="text-4xl md:text-5xl font-bold mb-5 leading-tight">
+            রিসোর্স খুঁজুন
+          </h1>
+
+          <p class="text-lg text-blue-100 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            ব্লগ, টিউটোরিয়াল, ইউটিউব চ্যানেল ও কমিউনিটি রিসোর্স বাংলা ও ইংরেজি দুই ভাষাতেই।
+          </p>
+
+          <div class="flex flex-wrap justify-center lg:justify-start gap-3">
+            <NuxtLink to="/resources" class="btn-secondary px-6 py-3 text-base">
+              রিসোর্স দেখুন
+              <Icon name="heroicons:arrow-right" class="w-4 h-4" />
+            </NuxtLink>
+            <button
+              type="button"
+              class="btn-ghost px-6 py-3 text-base text-white border border-white/20 hover:bg-white/10 hover:text-white"
+              @click="checkAuthThenUpload"
+            >
+              রিসোর্স শেয়ার করুন
+            </button>
+          </div>
+        </div>
+
+        <!-- Card stack: latest real resources (falls back to samples until loaded) -->
+        <div class="relative hidden lg:block h-[22rem]" aria-hidden="true">
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="relative w-72">
+              <div
+                v-for="(card, i) in heroCards"
+                :key="card.title"
+                class="absolute inset-x-0 bg-white text-slate-900 rounded-2xl p-5 border border-slate-200 shadow-lg"
+                :style="{ top: `${i * 34}px`, transform: `rotate(${card.tilt}deg)`, zIndex: heroCards.length - i }"
+              >
+                <div class="flex items-center justify-between mb-3">
+                  <span
+                    class="badge"
+                    :class="card.lang === 'BN' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'"
+                  >
+                    {{ card.lang }}
+                  </span>
+                  <Icon name="heroicons:document-text" class="w-4 h-4 text-slate-400" />
+                </div>
+                <p class="font-semibold text-sm mb-1 leading-snug line-clamp-2">{{ card.title }}</p>
+                <p class="text-xs text-slate-500">{{ card.type }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <button class="btn-primary self-start md:self-auto" @click="checkAuthThenUpload" aria-label="রিসোর্স যোগ করুন">
-        <Icon name="heroicons:plus" class="w-4 h-4" />
-        রিসোর্স যোগ করুন
-      </button>
-    </div>
+    </section>
 
-    <!-- Filters -->
-    <div class="flex flex-col md:flex-row gap-3 mb-8">
-      <!-- Search -->
-      <div class="relative flex-1">
-        <Icon name="heroicons:magnifying-glass" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <input
-          v-model="search"
-          type="text"
-          placeholder="রিসোর্স খুঁজুন..."
-          class="input pl-10"
-          @input="debouncedFetch"
-        />
+    <!-- Latest resources -->
+    <section class="container mx-auto px-4 md:px-6 py-12">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">সর্বশেষ রিসোর্স</h2>
+          <p class="text-slate-500 mt-1 text-sm">কমিউনিটির সদ্য শেয়ার করা রিসোর্স</p>
+        </div>
+        <NuxtLink to="/resources" class="btn-ghost shrink-0">
+          সব দেখুন
+          <Icon name="heroicons:arrow-right" class="w-4 h-4" />
+        </NuxtLink>
       </div>
-      <!-- Type filter -->
-      <select v-model="typeFilter" class="input md:w-44" @change="doFetch">
-        <option value="">সব ধরন</option>
-        <option v-for="t in RESOURCE_TYPES" :key="t" :value="t">{{ t }}</option>
-      </select>
-      <!-- Sort -->
-      <select v-model="sort" class="input md:w-44" @change="doFetch">
-        <option value="new">সর্বশেষ</option>
-        <option value="liked">সর্বাধিক লাইক</option>
-      </select>
-    </div>
 
-    <!-- Tag cloud (from URL) -->
-    <div v-if="tagFilter" class="mb-6 flex items-center gap-2 flex-wrap">
-      <span class="text-sm text-slate-500">ট্যাগ ফিল্টার:</span>
-      <span class="badge bg-brand-100 text-brand-700 flex items-center gap-1">
-        {{ tagFilter }}
-        <button aria-label="ট্যাগ সরান" @click="tagFilter = ''; doFetch()">×</button>
-      </span>
-    </div>
+      <div v-if="pending" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <ResourceSkeleton v-for="i in LIMIT" :key="i" />
+      </div>
 
-    <!-- Grid -->
-    <div v-if="pending" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-      <ResourceSkeleton v-for="i in 12" :key="i" />
-    </div>
-
-    <template v-else>
-      <div v-if="resources.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div v-else-if="resources.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         <ResourceCard v-for="r in resources" :key="r.id" :resource="r" />
       </div>
-      <div v-else class="text-center py-24 text-slate-400">
-        <p class="text-5xl mb-4">🔍</p>
-        <p class="text-lg font-semibold">কোনো রিসোর্স পাওয়া যায়নি</p>
-        <p class="mt-2 text-sm">অন্য কীওয়ার্ড বা ফিল্টার ব্যবহার করুন</p>
-      </div>
 
-      <!-- Load more -->
-      <div v-if="resources.length && resources.length < total" class="flex justify-center mt-10">
-        <button class="btn-secondary" :disabled="loadingMore" @click="loadMore" aria-label="আরো দেখুন">
-          <span v-if="loadingMore" class="spinner" />
-          <span v-else>আরো দেখুন</span>
-        </button>
+      <div v-else class="card p-10 text-center">
+        <p class="font-semibold mb-1">এখনো কোনো রিসোর্স নেই</p>
+        <p class="text-sm text-slate-500 mb-5">প্রথম রিসোর্সটি আপনিই শেয়ার করুন।</p>
+        <button type="button" class="btn-primary" @click="checkAuthThenUpload">রিসোর্স শেয়ার করুন</button>
       </div>
-    </template>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { RESOURCE_TYPES } from '~/types'
-import type { Resource, ResourceType } from '~/types'
+import type { Resource } from '~/types'
 
-useSeoMeta({ title: 'সব রিসোর্স' })
-
-const { isLoggedIn } = useAuth()
-const { fetchResources } = useResources()
-const authModalOpen = useState('authModalOpen', () => false)
-const uploadModalOpen = useState('uploadModalOpen', () => false)
-const route = useRoute()
-
-const search = ref((route.query.q as string) || '')
-const typeFilter = ref((route.query.type as string) || '')
-const tagFilter = ref((route.query.tag as string) || '')
-const sort = ref('new')
-
-const PAGE = 16
-const offset = ref(0)
-const resources = ref<Resource[]>([])
-const total = ref(0)
-const pending = ref(true)
-const loadingMore = ref(false)
+useSeoMeta({
+  title: 'হোম',
+  description: 'বাংলাদেশের সেরা টেক রিসোর্স, টিউটোরিয়াল ও কমিউনিটি প্ল্যাটফর্ম — প্রযুক্তি পাতা।',
+})
 
 const supabase = useSupabaseClient()
-
-async function doFetch(reset = true) {
-  if (reset) { offset.value = 0; pending.value = true }
-  try {
-    let query = supabase
-      .from('resources')
-      .select(`*, profiles:user_id(id, username, full_name, avatar_url), saves_count:saves(count)`, { count: 'exact' })
-      .range(offset.value, offset.value + PAGE - 1)
-
-    if (typeFilter.value) query = query.eq('type', typeFilter.value)
-    if (search.value) query = query.ilike('title', `%${search.value}%`)
-    if (tagFilter.value) query = query.contains('tags', [tagFilter.value])
-
-    // 'likes_count' এখন resources টেবিলের নিজস্ব denormalized column (trigger দিয়ে সিঙ্ক করা),
-    // তাই সরাসরি order() করা যায় — embedded aggregate এ order করা যেত না
-    if (sort.value === 'liked') query = query.order('likes_count', { ascending: false })
-    else query = query.order('created_at', { ascending: false })
-
-    const { data, count } = await query
-    if (reset) resources.value = (data ?? []) as Resource[]
-    else resources.value.push(...((data ?? []) as Resource[]))
-    total.value = count ?? 0
-  } finally {
-    pending.value = false
-    loadingMore.value = false
-  }
-}
-
-const debouncedFetch = useDebounceFn(() => doFetch(), 400)
-
-async function loadMore() {
-  loadingMore.value = true
-  offset.value += PAGE
-  await doFetch(false)
-}
+const authModalOpen = useState('authModalOpen', () => false)
+const uploadModalOpen = useState('uploadModalOpen', () => false)
 
 async function checkAuthThenUpload() {
   const { data: { session } } = await supabase.auth.getSession()
@@ -138,8 +116,42 @@ async function checkAuthThenUpload() {
   uploadModalOpen.value = true
 }
 
-watch(() => route.query.q, (v) => { search.value = (v as string) || ''; doFetch() })
-watch(() => route.query.type, (v) => { typeFilter.value = (v as string) || ''; doFetch() })
+// Latest resources — same select as the /resources page so ResourceCard gets the same shape
+const LIMIT = 8
+const resources = ref<Resource[]>([])
+const pending = ref(true)
 
-onMounted(() => doFetch())
+async function loadLatest() {
+  try {
+    const { data } = await supabase
+      .from('resources')
+      .select('*, profiles:user_id(id, username, full_name, avatar_url), saves_count:saves(count)')
+      .order('created_at', { ascending: false })
+      .range(0, LIMIT - 1)
+    resources.value = (data ?? []) as Resource[]
+  } finally {
+    pending.value = false
+  }
+}
+
+onMounted(loadLatest)
+
+// Hero stack: first 3 real resources, otherwise the sample cards
+const sampleCards = [
+  { title: 'Frontend Masters – Advanced React', type: 'ইউটিউব চ্যানেল', lang: 'EN', tilt: -6 },
+  { title: 'জাভাস্ক্রিপ্ট শেখার সহজ গাইড', type: 'ব্লগ পোস্ট', lang: 'BN', tilt: 3 },
+  { title: 'System Design Interview Prep', type: 'কোর্স', lang: 'EN', tilt: -2 },
+]
+const tilts = [-6, 3, -2]
+
+const heroCards = computed(() => {
+  if (!resources.value.length) return sampleCards
+  return resources.value.slice(0, 3).map((r, i) => ({
+    title: r.title,
+    type: String(r.type),
+    // no language column assumed: Bangla script in the title => BN
+    lang: /[\u0980-\u09FF]/.test(r.title) ? 'BN' : 'EN',
+    tilt: tilts[i],
+  }))
+})
 </script>

@@ -34,10 +34,15 @@
       </div>
 
       <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-3 text-slate-500 text-xs">
-        <p>© ২০২৬ প্রযুক্তি পাতা — সর্বস্বত্ব সংরক্ষিত।</p>
+        <p>© {{ currentYear }} প্রযুক্তি পাতা — সর্বস্বত্ব সংরক্ষিত।</p>
+        <p class="text-center">
+          ডিজাইন ও ডেভেলপমেন্ট:
+          <a href="https://www.ams.pro.bd" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:underline">Abdul Mannan Shihab</a>
+          (AI-এর সহায়তায়)
+        </p>
         <p>
           হোস্ট করা হয়েছে
-          <a href="https://ready.bd/" target="_blank" class="text-brand-400 hover:underline">ready.bd</a>-এ
+          <a href="https://ready.bd/" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:underline">ready.bd</a>-এ
         </p>
       </div>
     </div>
@@ -46,4 +51,10 @@
 
 <script setup lang="ts">
 import { RESOURCE_TYPES } from '~/types'
+
+// Current year in Bangla digits (updates automatically every January)
+const currentYear = new Date()
+  .getFullYear()
+  .toString()
+  .replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])
 </script>
